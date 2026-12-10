@@ -44,6 +44,7 @@ nav = [
         { "Persistence" = [
             { "SQLite Database" = "cookbook/persistence/sqlite.md" },
             { "In-Memory Wallets" = "cookbook/persistence/memory.md" },
+            { "Recovering from a Lost Database" = "cookbook/persistence/recovery.md" },
         ]},
         { "Keys and Descriptors" = [
             { "Creating Descriptors" = "cookbook/keys-descriptors/descriptors.md" },
