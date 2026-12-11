@@ -4,9 +4,9 @@ Two of the four blockchain client libraries maintained by BDK (Electrum and Espl
 
 ## Full Scan
 
-A _full scan_ is an operation that aims to build a complete picture of a wallet's UTXOs from scratch, with no prior data or knowledge about the wallet. It involves querying the blockchain data client for ScriptPubKeys that the wallet owns, typically at a number of indices on the wallet's keychains. 
+A _full scan_ is an operation that aims to discover a wallet's transaction history and UTXOs from scratch, with no prior data or knowledge about the wallet. It involves querying the blockchain data client for ScriptPubKeys that the wallet owns, typically at a number of indices on the wallet's keychains.
 
-Because the wallet doesn't know which scripts/addresses have been given out and potentially have funds associated with them, it needs to query the blockchain client for a group of addresses, see if any of those have balances, and keep asking for more until a number of addresses in a row for each keychain are unused (the exact number is configurable and is what's typically known as a _stop gap_). The operation also returns a new chain tip the wallet uses to update its [`LocalChain`](https://docs.rs/bdk_chain/latest/bdk_chain/local_chain/struct.LocalChain.html).
+Because the wallet doesn't know which scripts/addresses have been given out and potentially have funds associated with them, it needs to query the blockchain client for a group of addresses, check their transaction histories, and keep asking for more until a number of addresses in a row for each keychain have no history (the exact number is configurable and is what's typically known as a _stop gap_). An address that received a payment and was later fully spent still has a history: a zero balance does not make it unused. The operation also returns a new chain tip the wallet uses to update its [`LocalChain`](https://docs.rs/bdk_chain/latest/bdk_chain/local_chain/struct.LocalChain.html).
 
 A full scan is needed in cases where the wallet is unknown and is not loaded from persistence, or in cases where other software wallets might have revealed/used addresses on the keychains since the last time the wallet was used (like how some users might have wallets they use on both mobile apps and desktop applications, and the mobile wallet has no way of knowing if the desktop wallet was used since the last time it was synced up).
 
@@ -14,18 +14,26 @@ A full scan is needed in cases where the wallet is unknown and is not loaded fro
 
 A _sync_ is a related operation which can be thought of as "catching up" on the latest things that have happened on the chain since the last full scan or sync. A sync only makes sense if the list of addresses given out is known, and will query the blockchain data client for those scripts only. It also returns a new chain tip the wallet uses to update its [`LocalChain`](https://docs.rs/bdk_chain/latest/bdk_chain/local_chain/struct.LocalChain.html).
 
-A sync is a smaller and more optimal operation than a full scan, and should often be used in cases after an initial full scan has been performed.
+A sync avoids searching beyond the supplied scripts, and should often be used after an initial full scan has been performed. When many revealed addresses have no history, a recovery full scan can stop before reaching all of them; in that case it may check fewer scripts than a sync, while also missing later activity.
 
 ## Practical Examples
 
-Here are 4 different examples with wallets of different sizes and stop gap choices. The numbers in the Full Scan and Sync columns are the resulting number of scripts requested to the Electrum or Esplora instances.
+The following examples count distinct scripts on **one keychain**, with address indexes starting at 0. For the Full Scan column, assume a recovery scan with no saved address indexes and one script checked at a time. For the Sync column, assume a wallet that has revealed the stated number of addresses and supplies all of them to the sync request. Only the listed indexes have transaction history.
 
-| Example | Addr. Revealed | Stop Gap | Full Scan | Sync |
-| :-----: | :------------: | :------: | :-------: | :--: |
-| **A**   | 7              | 20       | 27        | 7    |
-| **B**   | 7              | 1000     | 1007      | 7    |
-| **C**   | 500            | 20       | 520       | 500  |
-| **D**   | 500            | 1000     | 1500      | 500  |
+| Example | Addr. Revealed for Sync | Indexes with History | Stop Gap | Full Scan | Sync |
+| :-----: | :--------------------: | :------------------: | :------: | :-------: | :--: |
+| **A**   | 7                      | 0–6                  | 20       | 27        | 7    |
+| **B**   | 7                      | 0–6                  | 1000     | 1007      | 7    |
+| **C**   | 500                    | 0–499                | 20       | 520       | 500  |
+| **D**   | 500                    | 0–499                | 1000     | 1500      | 500  |
+| **E**   | 7                      | None                 | 20       | 20        | 7    |
+| **F**   | 500                    | 0–6                  | 20       | 27        | 500  |
+
+In example **A**, the full scan checks indexes 0–6, then stops after the 20 unused scripts at indexes 7–26. Example **E** stops after indexes 0–19 because no script has a history. Revealing an address locally does not itself create transaction history, so the full scan count is not generally "addresses revealed + stop gap".
+
+For example **F**, the recovery scan stops at index 26 even though the original wallet had revealed indexes through 499. If another application later receives a payment at index 30, a stop gap of 20 still stops the scan before that payment. A stop gap of 24 reaches index 30 after the 23 unused scripts at indexes 7–29, then checks through index 54 before stopping: 55 scripts in total. A sync limited to indexes 0–6 would also miss the payment at index 30.
+
+Receive and change keychains are scanned separately, so add their counts to estimate a two-keychain wallet's total. Client batching or parallel requests can check past the stopping point shown here. These are script counts, not exact HTTP request counts: fetching transaction pages, transaction details and chain data also adds requests.
 
 ## Additional Considerations — Server Load
 
@@ -45,7 +53,7 @@ Here are situations for which sync works and performs best:
 - Cases where you know the user only uses their descriptors with the current wallet (for example if the user has specified this as a toggle in settings), and a full scan has already been performed once.
 - Situations where you call your syncing workflow on a loop, and you can safely assume that you're the only user of the descriptors at any given time. For example if you loop on 15s intervals you could have your loop full scan on first iteration and sync on further iterations, with a full scan every X number of minutes/iterations.
 
-Production applications need either a mix of both (and if so the option to trigger a full scan on user request, not just on first startup), or, if they want to only use one, use the full scan (to cover all cases and situations where users use their backups on different wallets/software).
+Production applications need either a mix of both (and if so the option to trigger a full scan on user request, not just on first startup), or, if they want to only use one, use a full scan with a stop gap chosen for the expected address usage. A finite stop gap can still miss activity after a longer run of unused addresses, as in the example above.
 
 ## Additional Considerations — General Heuristics
 
