@@ -344,6 +344,13 @@ toggle.name = "Switch to light mode"
 # ----------------------------------------------------------------------------
 # The "extra" section contains miscellaneous settings.
 # ----------------------------------------------------------------------------
+# Language selector
+[project.extra]
+alternate = [
+    { name = "English", link = "/", lang = "en" },
+    { name = "Español", link = "/es/", lang = "es" },
+]
+
 #[[project.extra.social]]
 #icon = "fontawesome/brands/github"
 #link = "https://github.com/user/repo"
