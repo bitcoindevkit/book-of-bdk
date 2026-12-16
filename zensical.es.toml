@@ -13,7 +13,11 @@ copyright = """
 Copyright &copy; 2026 Bitcoin Dev Kit Foundation
 """
 
-nav = []
+nav = [
+    { "Primeros pasos" = [
+        { "Sobre BDK" = "getting-started/about.md" },
+    ]},
+]
 
 extra_css = ["/stylesheets/extra.css"]
 
