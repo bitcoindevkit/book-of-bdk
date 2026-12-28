@@ -1,11 +1,9 @@
-# 
+# Bitcoin Development Kit (BDK)
 
 <p style="text-align: center;">
-  <img src="./assets/bdk-logo.svg" style="height: 180px;">
+  <img src="./assets/bdk-logo.svg" alt="" style="height: 180px;">
 </p>
 
-<br>
-<hr>
-<br>
+The Bitcoin Development Kit (BDK) provides libraries for building Bitcoin wallets. Start with the [wallet example](cookbook/starter-example.md) to create a wallet, save its state, and sync it with the blockchain.
 
-The Bitcoin Development Kit (BDK) project provides well engineered and reviewed components for building bitcoin-based applications. This book hosts a collections of pages to get you started on all things BDK!
+If you already have a wallet, learn [when to use a full scan or a sync](cookbook/syncing/full-scan-vs-sync.md).
