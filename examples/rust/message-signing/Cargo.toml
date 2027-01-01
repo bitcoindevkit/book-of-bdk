@@ -1,0 +1,9 @@
+[package]
+name = "message-signing"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+bdk_wallet = { version = "3.2.0" }
+# TODO: switch to the crates.io release of bdk_message_signer once it is published.
+bdk_message_signer = { git = "https://github.com/aagbotemi/bdk-message-signer", rev = "8e6b4f3c1c3a7f7517fd28970e8420c5748b8ecb" }

@@ -52,6 +52,9 @@ nav = [
         { "Transactions" = [
             { "Transaction Builder" = "cookbook/transactions/transaction-builder.md" },
         ]},
+        { "Messages" = [
+            { "Signing Messages" = "cookbook/messages/signing.md" },
+        ]},
         { "Language Bindings" = [
             { "About Our Bindings" = "cookbook/bindings/about.md" },
             { "Starter Example" = "cookbook/bindings/starter-example.md" },
