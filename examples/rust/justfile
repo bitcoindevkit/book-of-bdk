@@ -20,6 +20,7 @@
   echo "electrum            # Wallet coupled with Electrum client"
   echo "kyoto               # Wallet coupled with Kyoto client"
   echo "rpc                 # Wallet coupled with Bitcoin Core RPC client"
+  echo "message-signing     # Sign and verify BIP-322 messages"
 
 [group("Examples")]
 [doc("Run a single example.")]

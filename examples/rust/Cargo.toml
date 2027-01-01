@@ -12,6 +12,7 @@ members = [
     "persistence/sqlite",
     "starter-example",
     "design-page-signatures",
+    "message-signing",
 ]
 
 [workspace.package]
